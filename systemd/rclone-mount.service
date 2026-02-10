@@ -1,0 +1,30 @@
+[Unit]
+Description=rclone mount: MYS3 (S3) to ~/tuan-rclone
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Run rclone in foreground; systemd keeps it running (do not use rclone --daemon).
+Type=simple
+# Load credentials and config from env file (create from rclone-mount.env.example)
+EnvironmentFile=%h/.config/rclone/mount.env
+
+# Create mount point
+ExecStartPre=/bin/mkdir -p %h/tuan-rclone
+
+# Foreground mount; no --daemon — systemd is the process manager
+ExecStart=/usr/bin/rclone mount MYS3:tuan-rclone %h/tuan-rclone \
+  --vfs-cache-mode full \
+  --vfs-cache-max-age 1h \
+  --allow-other
+
+ExecStop=/usr/bin/fusermount -uz %h/tuan-rclone
+StandardOutput=journal
+StandardError=journal
+
+# Restart on failure with a delay (avoids tight loop)
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
