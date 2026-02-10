@@ -1,1 +1,4 @@
 bin
+config.json
+example.json
+boltbot/openclaw
